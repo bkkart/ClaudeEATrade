@@ -1,0 +1,10 @@
+# Secrets / broker data — never commit
+.env
+.env.*
+*.srv
+accounts.dat
+# MT5 build outputs
+*.ex5
+*.log
+# local notes
+Notes/State/
