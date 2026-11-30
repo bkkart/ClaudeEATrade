@@ -13,8 +13,8 @@ description: Build, review, compile and back-test Expert Advisors (EA) for MetaT
 |---|---|
 | MT5 ติดตั้งที่ `C:\Program Files\MetaTrader 5\` (terminal64 · MetaEditor64 · metatester64) | ✅ 30 พ.ย. |
 | โฟลเดอร์ข้อมูล `%APPDATA%\MetaQuotes\Terminal\D0E8209F77C8CF37AD8BF550E51FF075\MQL5\` | ✅ 30 พ.ย. |
-| คอมไพล์จาก command line | ❓ |
-| รัน Strategy Tester จาก command line (`/config:<ini>`) | ❓ |
+| คอมไพล์จาก command line | ✅ 30 พ.ย. (ดูหัวข้อ 7) |
+| รัน Strategy Tester จาก command line (`/config:<ini>`) | ✅ 30 พ.ย. (ตัวอย่าง `Tests/tester_*.ini`) |
 | spec สัญลักษณ์ของโบรกเกอร์ที่ใช้ · ประเภทบัญชี hedging / netting | ❓ ต้องตรวจก่อนเขียนกติกา |
 
 ## 2. หัวไฟล์มาตรฐาน (ทุก .mq5 / .mqh)
@@ -96,12 +96,21 @@ retcode ที่เจอบ่อย: `10009` DONE · `10004` REQUOTE · `1000
 | 4. บัญชีทดลอง (demo) | **ผู้ใช้** | รันจริงอย่างน้อยตามที่ผู้ใช้กำหนด · log ไม่มี error ซ้ำ |
 | 5. บัญชีจริง lot เล็ก | **ผู้ใช้เท่านั้น** | — |
 
-## 7. คอมไพล์ / ทดสอบจาก command line (❓ ยังไม่ทดสอบบนเครื่องนี้)
+## 7. คอมไพล์ / ทดสอบจาก command line (✅ 30 พ.ย. ทั้งคอมไพล์และ Tester)
 ```bash
 "C:/Program Files/MetaTrader 5/MetaEditor64.exe" /compile:"<path>\ea_x.mq5" /log:"<path>\ea_x.log"
 "C:/Program Files/MetaTrader 5/terminal64.exe" /config:"<path>\tester.ini"
 ```
 ผลคอมไพล์ดูจากไฟล์ log · ทดสอบผ่านแล้วให้แก้หัวข้อนี้เป็น ✅ พร้อมรูปแบบ ini ที่ใช้ได้จริง
+- ✅ คอมไพล์ได้แม้ MetaEditor เปิดค้างอยู่ · ไฟล์ต้องอยู่ใต้ `MQL5\` ของ terminal ถึงหา `#include <Trade\Trade.mqh>` เจอ → คัดลอกไป `Experts\ClaudeEA\` แล้วคอมไพล์ที่นั่น
+- ✅ **exit code = 1 แม้คอมไพล์ผ่าน** → ห้ามดู exit code · ให้อ่านบรรทัด `Result: N errors, N warnings` ใน log
+- ✅ log เป็น UTF-16LE → อ่านด้วย `iconv -f UTF-16LE -t UTF-8`
+- ซอร์สที่มีภาษาไทยบันทึกเป็น UTF-8 **มี BOM** (ไม่มี BOM MetaEditor อาจอ่านเป็น ANSI)
+- ✅ Tester: `terminal64.exe /config:<ini>` ตอน terminal ปิดอยู่ · ini ไม่ต้องมี Login/Server (ใช้บัญชีที่ล็อกอินค้างไว้) · `ShutdownTerminal=1` ทำให้คำสั่งรอจนเสร็จ
+  - `[Tester]` Expert=`ClaudeEA\ea_x.ex5` (นับจาก MQL5\Experts) · ExpertParameters=`<ไฟล์>.set` (ต้องอยู่ที่ `MQL5\Profiles\Tester\`) · Symbol · Period=H1 · Model=4 (real ticks) · FromDate/ToDate=`YYYY.MM.DD` · Deposit · Currency · Leverage=100 · Report=`Reports\<ชื่อ>` (นับจาก data folder ได้ .htm UTF-16 + png) · ReplaceReport=1
+  - .set แบบ `Key=value` ทีละบรรทัด (ASCII) ใช้ได้ · enum ใส่ตัวเลข · timeframe H4 = 16388
+- ✅ รายงาน .htm มี **ชื่อเซิร์ฟเวอร์โบรกเกอร์** → ลบออกก่อนคัดลอกเข้า `Reports/` (อ่าน/เขียนแบบ UTF-16)
+- ✅ อ่าน "History Quality" ในรายงานเสมอ · ถ้าโบรกเกอร์ไม่มี tick จริงช่วงนั้น Model=4 จะสร้าง tick จาก M1 แทน (ผลเชื่อได้น้อยลง)
 
 ## 8. ข้อควรระวัง (เพิ่มเมื่อพบจริง)
 | # | เรื่อง |
@@ -109,3 +118,8 @@ retcode ที่เจอบ่อย: `10009` DONE · `10004` REQUOTE · `1000
 | 1 | บัญชี **netting** มี position เดียวต่อสัญลักษณ์ · **hedging** มีหลาย position — ตรวจ `ACCOUNT_MARGIN_MODE` ก่อนออกแบบการนับ/ปิดออเดอร์ |
 | 2 | ผล back-test ดีเกินจริงจาก overfit / ข้อมูล tick ไม่จริง → ต้องผ่านขั้น 3 เสมอ |
 | 3 | spec ต่างกันตามโบรกเกอร์ (digits, contract size, swap, เวลาเซิร์ฟเวอร์) → อย่าฝังค่าคงที่ ใช้ `SymbolInfo*` |
+| 5 | สัญลักษณ์มีคำต่อท้ายตามโบรกเกอร์ (เช่น `XAUUSDm`) → ดูชื่อจริงที่ `bases\<server>\history\` ก่อนเขียน ini |
+| 6 | แท่งใหม่ตอนตลาดปิด (เปิดวันอาทิตย์ / ช่วงพักรายวันของทอง) → retcode 10018 · ✅ แก้ด้วย `SymbolInfoSessionTrade` + เว้นขอบ session 5 นาที (ดู `InTradeSession()` ใน `Experts/ea_reversal_confirm.mq5`) · session ที่จบ 24:00 / เริ่ม 00:00 คือต่อเนื่องข้ามวัน อย่าเว้นขอบตรงนั้น |
+| 8 | เลือกตัวกรอง (เช่น Buy อย่างเดียว) หลังเห็นผล OOS แล้ว = data snooping → ต้องยืนยันด้วยข้อมูลช่วงที่ยังไม่เคยดู |
+| 7 | ทอง digits 3 → spread เป็น points สูงกว่า forex มาก · MaxSpread 30 ใช้ไม่ได้ (ใช้ ~400) |
+| 4 | paper mode (ออเดอร์สมมติ) บน chart ใช้ดู forward ได้ แต่ใน Strategy Tester ให้ปิด paper → ได้รายงานของ Tester (Tester จำลองอยู่แล้ว) · ตัวอย่าง `Experts/ea_reversal_confirm.mq5` |

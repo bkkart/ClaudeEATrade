@@ -1,0 +1,22 @@
+; ea_reversal_confirm v1.1 · XAUUSD H1 · Buy อย่างเดียว · สำหรับ Strategy Tester (paper ปิด เพราะ Tester จำลองอยู่แล้ว)
+InpPaperMode=false
+InpAllowRealAccount=false
+InpDirection=0
+InpUseTrendFilter=true
+InpTrendTF=16388
+InpTrendEMA=200
+InpRSIPeriod=14
+InpRSILow=30
+InpRSIHigh=70
+InpSignalWindow=3
+InpUseBarConfirm=true
+InpSwingBars=5
+InpATRPeriod=14
+InpSLBufferATR=0.2
+InpRR=2.0
+InpRiskPct=0.5
+InpMaxDailyLossPct=2.0
+InpMaxSpread=400
+InpSessionBufferMin=5
+InpMagic=20261130
+InpLogCSV=false
